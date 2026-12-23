@@ -75,15 +75,15 @@ window.SITE_CONTENT = {
       },
       {
         when: "",
-        title: "Physics, Class X",
+        title: "Economics, Class XII, and Physics, Class X",
         place: "MHAC School, Jammu",
         text: "Member of the Examination Committee.",
       },
       {
         when: "",
-        title: "Physics, Class XII",
+        title: "Principal",
         place: "Army School, Suratgarh",
-        text: "Member of the Examination Committee.",
+        text: "Also taught Class XII Physics and was a member of the Examination Committee.",
       },
     ],
     affiliationsHeading: "Professional bodies",
