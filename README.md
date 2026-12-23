@@ -8,6 +8,7 @@ A free, static website. There is no build step, database or paid service.
 | `assets/` | The portrait and the "AS" browser icon |
 | `index.html` | Page shell, plus the title and description shown by search engines and link previews |
 | `styles.css`, `script.js` | Design and page building |
+| `CNAME` | Connects the site to alkasingh.in. Do not delete or rename it. |
 
 ## Update the site
 
