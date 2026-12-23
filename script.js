@@ -21,6 +21,9 @@
     if (Array.isArray(child)) child.forEach(function (c) { add(el, c); });
     else if (child) el.append(child);
   }
+  function mailto(c) {
+    return "mailto:" + c.email + (c.emailSubject ? "?subject=" + encodeURIComponent(c.emailSubject) : "");
+  }
   function has(list) { return Array.isArray(list) && list.length > 0; }
 
   var ICONS = {
@@ -49,29 +52,49 @@
     if (navLabel) navLinks.push([id, navLabel]);
   }
 
+  /* Hides list items after the first few behind a "Show all" button. */
+  function more(list, count, label) {
+    var extra = count ? Array.prototype.slice.call(list.children, Math.max(count, 0)) : [];
+    if (!extra.length) return list;
+    extra.forEach(function (li) { li.classList.add("extra"); });
+    list.id = list.id || "list-" + (more.n = (more.n || 0) + 1);
+    var b = h("button.more", { type: "button", "aria-expanded": "false", "aria-controls": list.id }, label || "Show all " + list.children.length);
+    b.addEventListener("click", function () {
+      var open = list.classList.toggle("open");
+      b.setAttribute("aria-expanded", String(open));
+      b.textContent = open ? "Show fewer" : label || "Show all " + list.children.length;
+      if (open) { extra[0].tabIndex = -1; extra[0].focus({ preventScroll: true }); }
+      else b.scrollIntoView({ block: "center" });
+    });
+    return [list, b];
+  }
+  function linked(text, url) { return url ? h("a", { href: url, rel: "noopener" }, text) : text; }
+
   /* year | title / place rows */
   function rows(items, className) {
     return h("ul.rows" + (className || ""), null, items.map(function (i) {
       return h("li", null,
         h("span.year", null, i.year),
-        h("div", null, h("p.title", null, i.title), h("p.meta", null, i.place), i.text && h("p", null, i.text)));
+        h("div", null, h("p.title", null, linked(i.title, i.url)), h("p.meta", null, i.place), i.text && h("p", null, i.text)));
     }));
   }
   function pairs(heading, items) {
     if (!has(items)) return null;
     return h("div.block", null, h("h3", null, heading),
-      h("dl.pairs", null, items.map(function (i) {
+      more(h("dl.pairs", null, items.map(function (i) {
         return h("div", null, h("dt", null, i.name), h("dd", null, i.role));
-      })));
+      })), 3));
   }
-  function works(heading, items) {
+  function works(heading, items, count) {
     if (!has(items)) return null;
     return h("div.block", null, h("h3", null, heading),
-      h("ul.works", null, items.map(function (i) {
-        var title = i.url ? h("a", { href: i.url, rel: "noopener" }, i.title) : i.title;
-        return h("li", null, h("p.title", null, title), h("p.meta", null, i.detail));
-      })));
+      more(h("ul.works", null, items.map(function (i) {
+        return h("li", null, h("p.title", null, linked(i.title, i.url)), h("p.meta", null, i.detail));
+      })), count));
   }
+
+  /* index.html carries a short plain version for search engines; replace it. */
+  main.replaceChildren();
 
   /* ---------- Hero ---------- */
   var p = C.person;
@@ -84,11 +107,19 @@
       h("div.hero-text", null,
         h("p.eyebrow", null, p.schoolLogo && h("img.crest", { src: p.schoolLogo, alt: "", width: 77, height: 97 }), h("span", null, p.eyebrow)),
         h("h1", { id: "name" }, p.name),
-        p.quote && h("blockquote", null, h("p", null, "“" + p.quote + "”")),
+        p.tagline && h("p.tagline", null, p.tagline),
         h("div.actions", null,
-          h("a.button", { href: "#message" }, "Read Principal’s Message"),
-          h("a.button.quiet", { href: "#contact" }, "Get in Touch"))),
+          h("a.button", { href: C.speakerKit ? "#invite" : "#contact" }, "Invite to speak"),
+          h("a.button.quiet", { href: "#message" }, "Read her message"))),
       frame)));
+
+  /* ---------- Proof strip ---------- */
+  if (has(C.proof)) {
+    main.append(h("section.proof", { "aria-label": "At a glance" },
+      h("ul.wrap", null, C.proof.map(function (s) {
+        return h("li", null, h("a", { href: s.href }, s.value), h("p", null, s.label));
+      }))));
+  }
 
   /* ---------- Message ---------- */
   var m = C.message;
@@ -114,11 +145,11 @@
   var j = C.journey;
   if (j && has(j.items)) {
     section("journey", j.heading, "Career", "", [
-      h("ol.timeline", null, j.items.map(function (i) {
+      h("div", null, more(h("ol.timeline", null, j.items.map(function (i) {
         return h("li", null,
           i.when && h("p.when", null, i.when),
           h("h3", null, i.title), h("p.meta", null, i.place), i.text && h("p", null, i.text));
-      })),
+      })), 3, "Show earlier roles")),
       h("div.columns", null, pairs(j.affiliationsHeading, j.affiliations), pairs(j.boardHeading, j.board)),
     ]);
   }
@@ -128,7 +159,7 @@
   if (e && has(e.degrees)) {
     section("education", e.heading, "Education", "tint", [
       rows(e.degrees, ".large"),
-      has(e.training) && h("div.block", null, h("h3", null, e.trainingHeading), rows(e.training)),
+      has(e.training) && h("div.block", null, h("h3", null, e.trainingHeading), more(rows(e.training), e.show)),
     ]);
   }
 
@@ -137,14 +168,19 @@
   if (n && has(n.groups)) {
     section("initiatives", n.heading, "Initiatives", "", [
       n.intro && h("p.lead", null, n.intro),
-      n.groups.map(function (g) {
+      has(n.stories) && h("ul.stories", null, n.stories.map(function (i) {
+        return h("li", null,
+          h("h3", null, i.name, i.since && h("span.since", null, " since " + i.since)),
+          h("p.why", null, i.why), h("p", null, i.what), h("p.result", null, i.result));
+      })),
+      h("div", null, more(h("div.groups", null, n.groups.map(function (g) {
         return h("div.group", null, h("h3", null, g.title),
           h("ul", null, g.items.map(function (i) {
             return h("li", null,
               h("h4", null, i.name, i.since && h("span.since", null, " since " + i.since)),
               h("p", null, i.text));
           })));
-      }),
+      })), has(n.stories) ? -n.groups.length : 0, n.moreLabel)),
     ]);
   }
 
@@ -152,7 +188,7 @@
   var a = C.awards;
   if (a && has(a.items)) {
     section("awards", a.heading, "Awards", "dark", [
-      rows(a.items, ".large"),
+      h("div", null, more(rows(a.items, ".large"), a.show)),
       has(a.school) && h("div.block", null, h("h3", null, a.schoolHeading),
         h("ul.plain", null, a.school.map(function (t) { return h("li", null, t); }))),
     ]);
@@ -163,9 +199,9 @@
   if (s && (has(s.talks) || has(s.books) || has(s.articles))) {
     section("speaking", s.heading, "Speaking", "", [
       s.feature && h("div.feature", null, h("p.feature-title", null, s.feature.title), h("p.meta", null, s.feature.place)),
-      has(s.talks) && h("div.block", null, h("h3", null, s.talksHeading), rows(s.talks)),
-      h("div.columns", null, works(s.booksHeading, s.books), works(s.curriculumHeading, s.curriculum)),
-      works(s.articlesHeading, s.articles),
+      has(s.talks) && h("div.block", null, h("h3", null, s.talksHeading), more(rows(s.talks), s.show)),
+      h("div.columns", null, works(s.booksHeading, s.books), works(s.curriculumHeading, s.curriculum, 3)),
+      works(s.articlesHeading, s.articles, 2),
     ]);
   }
 
@@ -213,6 +249,32 @@
     }));
   }
 
+  /* ---------- Speaker kit ---------- */
+  var k = C.speakerKit;
+  if (k) {
+    section("invite", k.heading, "Invite", "", [
+      k.intro && h("p.lead", null, k.intro),
+      has(k.topics) && h("div.block", null, h("h3", null, k.topicsHeading),
+        h("ul.plain", null, k.topics.map(function (x) { return h("li", null, x); }))),
+      has(k.bios) && h("div", null, more(h("div.bios", null, k.bios.map(function (bio) {
+        var copy = h("button.more", { type: "button" }, "Copy " + bio.title.toLowerCase());
+        var said = h("span.copied", { role: "status" });
+        copy.addEventListener("click", function () {
+          navigator.clipboard.writeText(bio.text).then(
+            function () { said.textContent = "Copied"; setTimeout(function () { said.textContent = ""; }, 2500); },
+            function () { said.textContent = "Please select the text and copy it"; });
+        });
+        return h("div.block.bio", null, h("h3", null, bio.title), h("p", null, bio.text), copy, said);
+      })), 1, "Show full bio")),
+      has(k.photos) && h("div.block", null, h("h3", null, k.photosHeading),
+        h("ul.downloads", null, k.photos.map(function (x) {
+          return h("li", null, h("a", { href: x.src, download: "" },
+            h("img", { src: x.src, alt: "", loading: "lazy" }), h("span", null, x.label)));
+        }))),
+      C.contact && h("div.actions", null, h("a.button", { href: C.contact.email ? mailto(C.contact) : "#contact" }, "Send an invitation")),
+    ]);
+  }
+
   /* ---------- Contact ---------- */
   var c = C.contact;
   if (c) {
@@ -225,7 +287,7 @@
           c.address.map(function (line) { return h("span", null, line); }),
           c.officeHours && h("span.hours", null, "Office hours: " + c.officeHours)),
         h("ul.links", null,
-          c.email && h("li", null, h("a", { href: "mailto:" + c.email }, icon("mail"), c.email)),
+          c.email && h("li", null, h("a", { href: mailto(c) }, icon("mail"), c.email)),
           c.phone && h("li", null, h("a", { href: "tel:" + c.phone.replace(/[^+\d]/g, "") }, icon("phone"), c.phone)),
           c.linkedin && h("li", null, h("a", { href: c.linkedin, rel: "noopener me" }, icon("link"), "Alka Singh on LinkedIn")))),
     ]);
@@ -235,6 +297,12 @@
   document.querySelector(".site-footer .wrap").append(
     h("p", null, "© " + new Date().getFullYear() + " " + p.name),
     h("a", { href: "#top" }, "Back to top"));
+
+  /* ---------- Optional visitor counts ---------- */
+  var code = C.analytics && C.analytics.goatcounter;
+  if (code && location.hostname !== "localhost" && location.hostname !== "127.0.0.1") {
+    document.body.append(h("script", { async: "async", src: "https://gc.zgo.at/count.js", "data-goatcounter": "https://" + code + ".goatcounter.com/count" }));
+  }
 
   /* ---------- Navigation ---------- */
   var button = document.querySelector(".menu-button");

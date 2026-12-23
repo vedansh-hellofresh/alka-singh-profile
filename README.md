@@ -26,3 +26,9 @@ If the role or school changes, also update the title and descriptions at the top
 ## Contact details
 
 `email`, `phone` and `officeHours` under `contact` in `content.js` appear only when filled in. Everything in this repository is public, including its history, so never add a home address, private phone number, date of birth or ID number.
+
+## Other settings
+
+- **Main facts:** the short profile and the structured data in `index.html` are what search engines read first. Update them when the role, school or main achievements change.
+- **Long lists:** `show` in `content.js` sets how many items appear before "Show all".
+- **Visitor counts (optional, free):** create an account at goatcounter.com, then put the site code in `analytics.goatcounter` in `content.js`.
