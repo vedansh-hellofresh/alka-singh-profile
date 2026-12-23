@@ -43,7 +43,8 @@ nav a:hover, nav a[aria-current] { color: var(--navy); text-decoration-color: va
 /* Hero */
 .hero { padding-block: clamp(2.5rem, 6vw, 5rem) clamp(3.5rem, 8vw, 6.5rem); }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: clamp(2.5rem, 6vw, 6rem); align-items: center; }
-.eyebrow { color: var(--gold-text); font-weight: 600; font-size: 1.1rem; line-height: 1.4; }
+.eyebrow { display: flex; align-items: center; gap: .875rem; color: var(--gold-text); font-weight: 600; font-size: 1.1rem; line-height: 1.4; }
+.crest { display: block; flex: none; width: 2.5rem; height: auto; }
 h1 { font-size: clamp(3.1rem, 7.5vw, 5.75rem); line-height: 1.05; letter-spacing: -.02em; margin: .75rem 0 1.75rem; }
 .hero blockquote { max-width: 32ch; padding-top: 1.75rem; border-top: 1px solid var(--gold); font: italic 400 clamp(1.3rem, 2.1vw, 1.6rem)/1.5 var(--serif); }
 .actions { display: flex; flex-wrap: wrap; gap: .875rem; margin-top: 2.25rem; }
@@ -140,6 +141,7 @@ h3 { font-size: 1.45rem; line-height: 1.35; }
 
 /* Contact, footer */
 address { font-style: normal; }
+address .crest { width: 3.5rem; margin-bottom: 1rem; }
 address strong, address span { display: block; }
 address strong { font: 500 1.35rem/1.4 var(--serif); color: var(--navy); }
 .hours { margin-top: .75rem; color: var(--slate); }

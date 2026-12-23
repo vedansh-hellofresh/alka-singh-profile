@@ -13,11 +13,13 @@ window.SITE_CONTENT = {
       "Education must empower every child to become a responsible, compassionate, innovative and future-ready citizen.",
     /* Set src to "" to show an "AS" monogram instead of a photo. */
     portrait: {
-      src: "assets/alka-singh-portrait.jpg",
-      alt: "Alka Singh smiling outdoors, wearing an orange silk sari with pink floral embroidery",
-      width: 633,
-      height: 955,
+      src: "assets/alka-singh-office.jpg",
+      alt: "Alka Singh smiling at her office desk, wearing a blue and silver sari, with award trophies on the shelves behind her",
+      width: 546,
+      height: 683,
     },
+    /* School crest, shown in the introduction and beside the school address. Set to "" to hide it. */
+    schoolLogo: "assets/blue-bells-logo.svg",
   },
 
   message: {
@@ -52,13 +54,13 @@ window.SITE_CONTENT = {
         when: "Current",
         title: "Principal",
         place: "Blue Bells Model School, Sector 4, Gurugram",
-        text: "Leads the school and teaches Class XII Economics. Serves as Chairperson of GPSC and as City Coordinator for national examinations including JEE and NEET.",
+        text: "Leads the school and teaches Class XII Economics. Chairperson of GPSC. City Coordinator for JEE and NEET and, as a separate role, City Coordinator for NTA.",
       },
       {
-        when: "",
+        when: "Previous",
         title: "Principal",
         place: "Presidium School, Sector 57, Gurugram",
-        text: "Taught Class XII Economics alongside school leadership. In 2017, organised a sports day for children from SPARSH School for Special Needs, the start of an inclusive sports tradition she has continued since.",
+        text: "Taught Class XII Economics alongside school leadership, and organised JEE and NEET examinations. In 2017, organised a sports day for children from SPARSH School for Special Needs, the start of an inclusive sports tradition she has continued since.",
       },
       {
         when: "",
