@@ -297,10 +297,10 @@ window.SITE_CONTENT = {
 
   contact: {
     heading: "Contact",
-    intro: "For speaking invitations, press and professional collaboration, write to the school office and mark it for Alka Singh.",
-    /* The school office address, as published on the school's website. */
-    email: "bbms@bluebells.org",
-    emailSubject: "For Ms. Alka Singh: speaking or collaboration enquiry",
+    intro: "For speaking invitations, press and professional collaboration, send a message on LinkedIn.",
+    /* Leave empty to hide. Do not use a school address here. */
+    email: "",
+    emailSubject: "Speaking or collaboration enquiry",
     phone: "",
     officeHours: "",
     addressName: "Blue Bells Model School",

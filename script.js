@@ -271,7 +271,7 @@
           return h("li", null, h("a", { href: x.src, download: "" },
             h("img", { src: x.src, alt: "", loading: "lazy" }), h("span", null, x.label)));
         }))),
-      C.contact && h("div.actions", null, h("a.button", { href: C.contact.email ? mailto(C.contact) : "#contact" }, "Send an invitation")),
+      C.contact && h("div.actions", null, h("a.button", { href: C.contact.email ? mailto(C.contact) : C.contact.linkedin || "#contact" }, C.contact.email || !C.contact.linkedin ? "Send an invitation" : "Invite on LinkedIn")),
     ]);
   }
 
